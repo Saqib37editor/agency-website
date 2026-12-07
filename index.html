@@ -1170,15 +1170,17 @@
   // Work videos: poster facade -> YouTube player loads in place on click, so the
   // video plays on this page and never sends the visitor off to YouTube.
   // Delegated from the grid so the click is caught wherever it lands on the card.
-  // The swap builds exactly the iframe from YouTube's own Share -> Embed code
-  // (same src host, same allow list, same referrerpolicy, allowfullscreen),
-  // with autoplay=1 added because the click is the play request.
+  // The player uses YouTube's privacy-enhanced (youtube-nocookie) host: the
+  // standard youtube.com embed refuses to start (black screen) in app webviews
+  // and other contexts that block YouTube's cookies, while the nocookie player
+  // runs without them. playsinline=1 keeps playback inside the card on iOS
+  // instead of handing off to a fullscreen/YouTube-app player.
   var workGrid = document.getElementById('workGrid');
   workGrid.addEventListener('click', function(e){
     var btn = e.target.closest('.video-facade');
     if (!btn) return;
     var frame = document.createElement('iframe');
-    frame.src = 'https://www.youtube.com/embed/' + btn.getAttribute('data-video-id') + '?autoplay=1&rel=0';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + btn.getAttribute('data-video-id') + '?autoplay=1&playsinline=1&rel=0';
     frame.title = btn.getAttribute('data-video-title') || 'Sample edit video';
     frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
     frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
